@@ -1,71 +1,46 @@
-# Project Mikrotik — Blokir IP Otomatis Sesuai Jadwal
+# project-mikrotik
 
-Praktik konfigurasi MikroTik RouterOS untuk memblokir akses ke IP `8.8.8.8` secara otomatis: blokir **aktif** pukul 07:00 dan **nonaktif** pukul 15:00, diatur lewat fitur Scheduler.
+Blokir IP 8.8.8.8 di MikroTik secara otomatis pakai jadwal.
 
-| | |
-|---|---|
-| **Nama** | Heru Firansyah |
-| **Kelas** | XJKT |
-| **Perangkat** | MikroTik RB941-2nD (RouterOS 7.22.1) |
-| **Aplikasi** | WinBox |
+Nama: Heru Firansyah
+Kelas: XJKT
 
-## Tujuan
+## Alat yang dipakai
 
-Memblokir ping/akses ke IP `8.8.8.8` pada jam tertentu (07:00–15:00) tanpa perlu mengaktifkan atau mematikan rule secara manual.
-
-## Alat
-
-- Router MikroTik
+- Router MikroTik RB941-2nD (RouterOS 7.22.1)
 - WinBox
 - Kabel LAN
-- PC untuk pengujian (`ping` di Command Prompt)
+- CMD buat tes ping
 
-## Langkah-Langkah
+## Langkah
 
-1. **Basic configuration** — atur IP address dan pastikan koneksi internet berjalan.
-2. **Buat filter rule** — di menu *IP → Firewall → Filter Rules*, tambahkan rule:
-   - Chain: `forward`
-   - Action: `drop`
-   - Dst. Address: `8.8.8.8`
-   - Comment: `blokir-ip`
-   - Status awal: *disabled*
-3. **Atur jam router** — pastikan zona waktu `Asia/Jakarta` dan NTP client aktif agar jadwal tidak meleset.
-4. **Buat 2 jadwal di Scheduler** — menu *System → Scheduler*:
-   - `blokir-on` — mulai 07:00, interval 1 hari, perintah: `/ip firewall filter enable [find comment="blokir-ip"]`
-   - `blokir-off` — mulai 15:00, interval 1 hari, perintah: `/ip firewall filter disable [find comment="blokir-ip"]`
-5. **Uji coba** — jalankan `ping 8.8.8.8` di Command Prompt saat rule aktif (hasil: *Request timed out*) dan saat rule nonaktif (hasil: *Reply*).
+1. Basic configuration dulu, atur IP address sampai internetnya jalan.
+2. Buat rule di Firewall > Filter Rules: chain `forward`, action `drop`, dst. address `8.8.8.8`, comment `blokir-ip`. Awalnya dibikin disabled.
+3. Atur jam router (timezone Asia/Jakarta, NTP aktif).
+4. Buat 2 jadwal di Scheduler:
+   - `blokir-on` jam 07:00 -> `/ip firewall filter enable [find comment="blokir-ip"]`
+   - `blokir-off` jam 15:00 -> `/ip firewall filter disable [find comment="blokir-ip"]`
+5. Tes ping 8.8.8.8 di CMD. Waktu diblokir hasilnya request timed out, waktu dimatikan muncul reply lagi.
 
-## Struktur Repo
+## Isi repo
 
-```
-.
-├── README.md
-├── projek.rsc                  # file konfigurasi RouterOS (bisa di-import via WinBox/FTP)
-└── docs/
-    ├── 01-firewall-rule.png    # rule firewall "blokir-ip"
-    ├── 02-scheduler.png        # jadwal blokir-on dan blokir-off
-    ├── 03-ping-diblokir.png    # hasil ping saat IP diblokir
-    └── 04-ping-setelah-dibuka.png # hasil ping setelah blokir dimatikan
-```
+- `projek.rsc` - file konfigurasi router, bisa di-import lewat WinBox atau terminal pakai `/import file-name=projek.rsc`
+- `docs/` - screenshot hasil praktik
 
-## Cara Pakai File Konfigurasi
+## Screenshot
 
-1. Buka WinBox dan login ke router.
-2. Masuk ke menu *Files*, drag & drop `projek.rsc` ke router.
-3. Buka *New Terminal*, lalu jalankan:
+Firewall rule:
 
-   ```routeros
-   /import file-name=projek.rsc
-   ```
+![Firewall rule](docs/01-firewall-rule.png)
 
-> **Catatan:** `projek.rsc` berisi konfigurasi lengkap dalam kondisi saat praktik (termasuk IP address dan pengaturan interface), jadi sesuaikan dulu dengan topologi jaringanmu sebelum di-import.
+Scheduler:
 
-## Bukti / Dokumentasi
+![Scheduler](docs/02-scheduler.png)
 
-| Firewall Filter Rule | Scheduler |
-|---|---|
-| ![Rule blokir-ip](docs/01-firewall-rule.png) | ![Scheduler](docs/02-scheduler.png) |
+Ping waktu diblokir:
 
-| Saat Diblokir | Setelah Blokir Dibuka |
-|---|---|
-| ![Ping gagal](docs/03-ping-diblokir.png) | ![Ping berhasil](docs/04-ping-setelah-dibuka.png) |
+![Ping diblokir](docs/03-ping-diblokir.png)
+
+Ping setelah blokir dimatikan:
+
+![Ping normal](docs/04-ping-setelah-dibuka.png)
